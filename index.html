@@ -254,6 +254,41 @@
         page-break-inside: avoid;
       }
     }
+	/* Web Shield Print Polish Patch — Additive only */
+@media print {
+  #headers-inspector,
+  #ws-report-export-target {
+    direction: rtl;
+    unicode-bidi: isolate;
+  }
+
+  .header-item,
+  .header-item code,
+  #report-output,
+  pre,
+  .grid-2 > .card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .header-item code,
+  #report-output,
+  pre {
+    direction: ltr !important;
+    text-align: left !important;
+    unicode-bidi: plaintext;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .pts {
+    float: none !important;
+    display: inline-block;
+    margin-inline-end: 8px;
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+}
   </style>
 </head>
 <body>
