@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Shield | درع الويب — فحص الترويسات الأمنية وDNS والتدقيق المفوض</title>
+  <meta name="description" content="منصة ثنائية اللغة لفحص الترويسات الأمنية، سجلات DNS الأساسية، ملف security.txt، الباقات، وتوليد تقارير JSON وPDF بتفويض واضح." />
+
+  <!-- Open Graph & Twitter Metadata (PNG 1200x630) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Web Shield | درع الويب" />
+  <meta property="og:description" content="فحص الترويسات الأمنية وسجلات DNS وملف security.txt وتصدير تقارير JSON وPDF." />
+  <meta property="og:url" content="https://web-shield.tiiny.site/" />
+  <meta property="og:image" content="https://web-shield.tiiny.site/assets/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://web-shield.tiiny.site/assets/og-image.png" />
+
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0e1d30;
+      --panel-2: #132740;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #00e5a8;
+      --accent-2: #38bdf8;
+      --border: #1e3a5f;
+      --warn: #f59e0b;
+      --ok: #10b981;
+      --drawer-sign: 1;
+    }
+    html[dir="ltr"] { --drawer-sign: -1; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #102a46, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 18px 72px; }
+
+    header {
+      position: sticky; top: 0; z-index: 800;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      background: rgba(7, 17, 31, 0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px; margin-bottom: 22px;
+      border-radius: 12px;
+    }
+    .header-start { display: flex; align-items: center; gap: 12px; }
+    .menu-btn {
+      width: 44px; height: 44px; padding: 0; border-radius: 10px;
+      display: grid; place-items: center; background: var(--panel-2);
+      border: 1px solid var(--border); color: var(--text); flex-shrink: 0;
+    }
+    .brand { font-size: 1.22rem; font-weight: 800; color: var(--accent); line-height: 1.15; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+    .top-nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .top-nav a {
+      color: var(--text); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid transparent;
+    }
+    .top-nav a:hover { border-color: var(--border); background: var(--panel-2); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .session-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 999px; font-size: 0.8rem;
+      background: rgba(0, 229, 168, 0.12); border: 1px solid rgba(0, 229, 168, 0.35);
+      color: var(--accent); font-weight: 700;
+    }
+    button, .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 13px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    button:hover, .btn:hover { border-color: var(--accent-2); }
+    button.primary, .btn.primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #05111d; border: none; }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 18px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0d2744, #09192d);
+      border: 1px solid var(--border); border-radius: 16px; padding: 26px 22px; margin-bottom: 18px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.72rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; }
+    input[type="text"], input[type="email"], input[type="password"], select {
+      flex: 1 1 220px; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+    .score { font-size: 2rem; font-weight: 800; color: var(--accent); }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .feedback { margin-top: 8px; color: var(--accent-2); min-height: 1.3em; }
+    pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; overflow: auto; font-size: 0.86rem; direction: ltr; text-align: left;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .header-item {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-bottom: 10px;
+    }
+    .header-item code { display: block; margin-top: 8px; color: var(--accent-2); direction: ltr; text-align: left; }
+    .pts { float: inline-start; color: var(--accent); font-weight: 700; font-size: 0.85rem; }
+
+    .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .plan-card {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .price { font-size: 1.55rem; font-weight: 800; color: var(--accent); margin: 8px 0; }
+    .plan-card ul { margin: 0 0 16px; padding-inline-start: 18px; color: var(--muted); font-size: 0.9rem; }
+
+    .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+    .tip-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .tip-box h3 { margin: 0 0 6px; font-size: 1rem; color: var(--accent); }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem;
+      background: rgba(56, 189, 248, 0.16); color: var(--accent-2); font-weight: 700; margin-bottom: 6px;
+    }
+    details {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 10px;
+    }
+    summary { cursor: pointer; font-weight: 700; }
+
+    .contact-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px;
+    }
+    .contact-btn {
+      padding: 13px 14px; border-radius: 10px; font-weight: 700; font-size: 0.94rem;
+      text-decoration: none; color: #fff; text-align: center; transition: transform 0.16s ease;
+    }
+    .contact-btn:hover { transform: translateY(-2px); }
+    .contact-btn.email { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
+    .contact-btn.whatsapp { background: linear-gradient(135deg, #059669, #10b981); }
+    .contact-btn.telegram { background: linear-gradient(135deg, #0369a1, #38bdf8); }
+    .contact-btn.facebook { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+    .contact-btn.instagram { background: linear-gradient(135deg, #be185d, #f59e0b); }
+
+    /* الدرج الجانبي الموحّد للاتجاهين RTL و LTR */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 1200; background: rgba(2, 8, 17, 0.72); display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; bottom: 0; inset-inline-start: 0;
+      width: min(350px, 90vw); z-index: 1300; background: var(--panel);
+      border-inline-end: 1px solid var(--border); padding: 18px; overflow-y: auto;
+      transform: translate3d(calc(var(--drawer-sign) * 100%), 0, 0);
+      transition: transform 0.22s ease;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+    .drawer.open { transform: translate3d(0, 0, 0); }
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px;
+    }
+    .drawer-link {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      padding: 10px 12px; margin-bottom: 7px; border-radius: 9px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.92rem; cursor: pointer;
+    }
+    .drawer-link:hover { border-color: var(--accent); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 1400; background: rgba(2, 8, 17, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(450px, 100%); background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .google-btn { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; width: 100%; margin-bottom: 8px; }
+    .email-btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--accent-2); width: 100%; margin-bottom: 10px; }
+
+    .toast {
+      position: fixed; bottom: 18px; inset-inline-start: 18px; z-index: 1500;
+      background: #05111d; color: var(--accent); border: 1px solid var(--accent);
+      padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 0.88rem;
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .top-nav { display: none; }
+      .contact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media print {
+      header, .drawer, .drawer-backdrop, .modal-backdrop, .toast, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, .hero { border-color: #cbd5e1; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="top">
+    <header>
+      <div class="header-start">
+        <button type="button" class="menu-btn" id="menu-toggle-btn" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div>
+          <div class="brand" id="brand-title">WEB SHIELD</div>
+          <div class="brand-sub" id="brand-sub">درع الويب • CYBER AUDIT &amp; DEFENSE</div>
+        </div>
+      </div>
+
+      <nav class="top-nav" aria-label="Primary Navigation">
+        <a href="#headers-inspector" data-i18n="navHeaders">فحص الترويسات</a>
+        <a href="#plans" data-i18n="navPlans">الباقات</a>
+        <a href="#security-txt-generator" data-i18n="navSecTxt">security.txt</a>
+        <a href="#audit-request" data-i18n="navAudit">طلب تدقيق</a>
+        <a href="#faq" data-i18n="navFaq">الأسئلة الشائعة</a>
+        <a href="#contact" data-i18n="navContact">تواصل معنا</a>
+      </nav>
+
+      <div class="controls">
+        <span class="session-pill" id="session-badge">وضع الزائر</span>
+        <button type="button" id="lang-btn">EN</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 id="hero-title" data-i18n="heroTitle">فحص وتدقيق أمان المواقع بوضوح واحتراف</h1>
+      <p class="muted" id="hero-sub" data-i18n="heroSub">ابدأ بمعاينة الترويسات الأمنية لنطاقك، ولّد ملف security.txt، اختر الباقة المناسبة، وأرسل طلب التدقيق مع تأكيد التفويض الخطي.</p>
+      <form id="hero-quick-form" class="row" style="margin-top:14px;">
+        <input id="hero-domain-input" type="text" placeholder="example.com" />
+        <button type="submit" class="primary" id="hero-scan-btn" data-i18n="quickScan">فحص سريع</button>
+      </form>
+      <p class="muted" style="margin:12px 0 0; font-size:0.86rem;" data-i18n="heroNote">جميع خدمات الفحص والتدقيق غير تداخلية وتُنفّذ ضمن الحدود المتفق عليها بتفويض مالك النطاق.</p>
+    </section>
+
+    <section class="card" id="headers-inspector">
+      <h2 style="margin-top:0;" data-i18n="inspectorTitle">مُعاين الترويسات الأمنية وDNS (Headers &amp; DNS Inspector)</h2>
+      <p class="muted" data-i18n="inspectorSub">استعرض حالة الترويسات الأساسية لنطاقك، واحسب درجة الجاهزية، وصدّر التقرير بصيغة JSON أو PDF.</p>
+
+      <div class="card" style="background:var(--panel-2);">
+        <h3 style="margin-top:0;" data-i18n="txtTitle">إثبات ملكية النطاق الأولي (TXT Ownership Verification)</h3>
+        <div class="row">
+          <button type="button" id="gen-txt-btn" data-i18n="genTxtBtn">توليد رمز تحقق TXT</button>
+          <code id="txt-token-display" style="padding:10px 12px; background:var(--bg); border-radius:8px; direction:ltr;">webshield-verify=none</code>
+          <input id="token-input" type="text" placeholder="webshield-verify=..." />
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:0.9rem;">
+          <input type="checkbox" id="require-txt-check" />
+          <span data-i18n="requireTxt">اشتراط التحقق من TXT قبل الفحص المباشر</span>
+        </label>
+      </div>
+
+      <form id="scan-form" class="row" style="margin-bottom:14px;">
+        <input id="domain-input" type="text" placeholder="example.com" autocomplete="off" />
+        <button type="submit" class="primary" id="scan-btn" data-i18n="liveScan">فحص مباشر</button>
+        <button type="button" id="sample-good-btn" data-i18n="sampleGood">مثال موقع محصّن</button>
+        <button type="button" id="sample-weak-btn" data-i18n="sampleWeak">مثال موقع ضعيف</button>
+      </form>
+      <div class="feedback" id="feedback"></div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="card" style="margin:0; background:var(--panel-2);">
+          <div class="muted" data-i18n="scoreLabel">الدرجة الأمنية</div>
+          <div class="score" id="score-value">0 / 100</div>
+          <div class="muted" id="target-meta" data-i18n="targetMetaInit">منخفضة — لم يتم إجراء فحص بعد.</div>
+        </div>
+        <div class="card" style="margin:0; background:var(--panel-2);">
+          <div class="muted" data-i18n="dnsSummaryLabel">ملخص DNS وTLS</div>
+          <ul id="checks-list" style="margin:8px 0 0; padding-inline-start:20px;">
+            <li>HTTPS / TLS</li>
+            <li>security.txt</li>
+            <li>SPF / DMARC / CAA</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="header-item">
+        <span class="pts" data-i18n="pts25">+25 نقطة</span>
+        <strong>Strict-Transport-Security (HSTS)</strong>
+        <div class="muted" data-i18n="hstsDesc">يفرض استخدام HTTPS ويمنع الرجوع إلى اتصال غير مشفّر.</div>
+        <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code>
+      </div>
+      <div class="header-item">
+        <span class="pts" data-i18n="pts30">+30 نقطة</span>
+        <strong>Content-Security-Policy (CSP)</strong>
+        <div class="muted" data-i18n="cspDesc">يحدّ من مصادر السكربتات والموارد لتقليل خطر XSS وحقن المحتوى.</div>
+        <code>Content-Security-Policy: default-src 'self'; frame-ancestors 'none'</code>
+      </div>
+      <div class="header-item">
+        <span class="pts" data-i18n="pts15">+15 نقطة</span>
+        <strong>X-Frame-Options / frame-ancestors</strong>
+        <div class="muted" data-i18n="xfoDesc">يمنع تضمين موقعك داخل إطارات خارجية لتفادي Clickjacking.</div>
+        <code>X-Frame-Options: DENY</code>
+      </div>
+      <div class="header-item">
+        <span class="pts" data-i18n="pts15">+15 نقطة</span>
+        <strong>X-Content-Type-Options</strong>
+        <div class="muted" data-i18n="xctoDesc">يمنع المتصفح من تخمين نوع الملفات خلاف الترويسة المعلنة.</div>
+        <code>X-Content-Type-Options: nosniff</code>
+      </div>
+      <div class="header-item">
+        <span class="pts" data-i18n="pts15">+15 نقطة</span>
+        <strong>Referrer-Policy</strong>
+        <div class="muted" data-i18n="refDesc">يتحكم في كمية بيانات المسار المرسلة عند الانتقال لمواقع أخرى.</div>
+        <code>Referrer-Policy: strict-origin-when-cross-origin</code>
+      </div>
+
+      <div class="row no-print" style="margin-top:12px;">
+        <button type="button" class="primary" id="export-json-btn" data-i18n="exportJson">تصدير JSON</button>
+        <button type="button" id="print-pdf-btn" data-i18n="printPdf">طباعة / حفظ PDF</button>
+        <button type="button" id="copy-summary-btn" data-i18n="copyReport">نسخ تقرير الترويسات</button>
+        <a class="btn" href="#audit-request" data-i18n="attachAudit">إرفاق التقرير بطلب التدقيق</a>
+      </div>
+      <pre id="report-output" style="margin-top:12px;">{}</pre>
+    </section>
+
+    <section class="card" id="plans">
+      <h2 style="margin-top:0;" data-i18n="plansTitle">الباقات والأسعار</h2>
+      <div class="plans-grid">
+        <div class="plan-card">
+          <div>
+            <strong data-i18n="plan1Title">الفحص الأساسي</strong>
+            <div class="price" data-i18n="plan1Price">$29 / لمرة واحدة</div>
+            <div class="muted" data-i18n="plan1Sub">للصفحات التعريفية والمواقع الجديدة.</div>
+            <ul>
+              <li data-i18n="plan1B1">فحص خارجي لـ HTTPS وترويسات الحماية</li>
+              <li data-i18n="plan1B2">مراجعة سجلات SPF وDMARC</li>
+              <li data-i18n="plan1B3">ملخص إصلاحات فوري</li>
+            </ul>
+          </div>
+          <a class="btn primary" href="#audit-request" data-plan="الفحص الأساسي — $29" data-i18n="orderPlan">اطلب الباقة</a>
+        </div>
+        <div class="plan-card">
+          <div>
+            <strong data-i18n="plan2Title">التدقيق الشامل</strong>
+            <div class="price" data-i18n="plan2Price">$99 / لمرة واحدة</div>
+            <div class="muted" data-i18n="plan2Sub">للمتاجر والمنصات التي تستقبل بيانات وعملاء.</div>
+            <ul>
+              <li data-i18n="plan2B1">كل ما في الفحص الأساسي</li>
+              <li data-i18n="plan2B2">تدقيق أعمق لـ DNS والواجهات الظاهرة</li>
+              <li data-i18n="plan2B3">تقرير أولويات + تحقق بعد الإصلاح</li>
+            </ul>
+          </div>
+          <a class="btn primary" href="#audit-request" data-plan="التدقيق الشامل — $99" data-i18n="orderPlan">اطلب الباقة</a>
+        </div>
+        <div class="plan-card">
+          <div>
+            <strong data-i18n="plan3Title">درع مستمر</strong>
+            <div class="price" data-i18n="plan3Price">$59 / شهرياً</div>
+            <div class="muted" data-i18n="plan3Sub">لمتابعة التغييرات والشهادات بشكل دوري.</div>
+            <ul>
+              <li data-i18n="plan3B1">مراقبة دورية وتنبيهات انتهاء الشهادات</li>
+              <li data-i18n="plan3B2">تنبيه عند تغيّر سجلات DNS الأساسية</li>
+              <li data-i18n="plan3B3">تقرير شهري وسجل تدقيق</li>
+            </ul>
+          </div>
+          <a class="btn primary" href="#audit-request" data-plan="درع مستمر — $59/شهر" data-i18n="subscribePlan">اشترك الآن</a>
+        </div>
+        <div class="plan-card">
+          <div>
+            <strong data-i18n="plan4Title">تحصين مخصص</strong>
+            <div class="price" data-i18n="plan4Price">يبدأ من $250</div>
+            <div class="muted" data-i18n="plan4Sub">للمشاريع ذات المتطلبات الصارمة أو الطارئة.</div>
+            <ul>
+              <li data-i18n="plan4B1">نطاق تدقيق مخصص حسب المعمارية</li>
+              <li data-i18n="plan4B2">مراجعة سياسات الوصول والترويسات</li>
+              <li data-i18n="plan4B3">مرافقة تقنية أثناء المعالجة</li>
+            </ul>
+          </div>
+          <a class="btn primary" href="#audit-request" data-plan="تحصين مخصص — يبدأ من $250" data-i18n="requestQuote">اطلب عرض سعر</a>
+        </div>
+      </div>
+      <p class="muted" style="margin:12px 0 0; font-size:0.86rem;" data-i18n="plansNote">جميع خدمات الفحص والتدقيق تُنفّذ ضمن الحدود المتفق عليها وبتفويض واضح من مالك النطاق.</p>
+    </section>
+
+    <section class="card no-print" id="security-txt-generator">
+      <h2 style="margin-top:0;" data-i18n="secTxtTitle">مولّد ملف security.txt</h2>
+      <p class="muted" data-i18n="secTxtSub">أنشئ ملف إفصاح أمني قياسي للنطاقات المفحوصة، ثم انسخه أو حمّله لرفعه تحت مسار <code>/.well-known/security.txt</code>.</p>
+      <div class="row" style="margin-bottom:10px;">
+        <input id="sectxt-domain" type="text" placeholder="example.com" />
+        <input id="contact-input" type="text" value="mabdelbagi874@gmail.com" placeholder="mabdelbagi874@gmail.com" />
+        <input id="sectxt-days" type="text" value="180" style="max-width:130px;" placeholder="180" />
+        <button type="button" class="primary" id="gen-sectxt-btn" data-i18n="generateBtn">توليد</button>
+      </div>
+      <pre id="sectxt-output">Contact: mailto:mabdelbagi874@gmail.com
+Contact: https://wa.me/249918914273?s=t
+Contact: https://t.me/mabdelbagi
+Contact: https://www.facebook.com/zoolmzagat.alshikh
+Contact: https://www.instagram.com/zerion_zezo?jplx=Mzh6Y2dwN2N6N3E3
+Expires: 2027-06-19T12:28:52.489Z
+Preferred-Languages: ar, en
+Policy: https://web-shield.tiiny.site/#audit-request
+Canonical: https://example.com/.well-known/security.txt</pre>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="tip-box">
+          <strong>cPanel / Apache</strong>
+          <div class="muted" data-i18n="cpanelNote"><code>public_html/.well-known/security.txt</code> — ارفع الملف إلى المسار وتأكد من فتحه عبر HTTPS.</div>
+        </div>
+        <div class="tip-box">
+          <strong>Cloudflare</strong>
+          <div class="muted" data-i18n="cfNote"><code>public/.well-known/security.txt</code> — انشره في Pages أو اضبط توجيهاً من <code>/.well-known/security.txt</code>.</div>
+        </div>
+      </div>
+      <div class="row no-print" style="margin-top:12px;">
+        <button type="button" class="primary" id="copy-sectxt-btn" data-i18n="copySecTxt">نسخ security.txt</button>
+        <button type="button" id="download-sectxt-btn" data-i18n="downloadFile">تحميل الملف</button>
+        <a class="btn" href="#audit-request" data-i18n="attachAudit">إرفاق بطلب التدقيق</a>
+      </div>
+    </section>
+
+    <section class="card no-print" id="audit-request">
+      <h2 style="margin-top:0;" data-i18n="auditTitle">طلب تدقيق وتأكيد التفويض</h2>
+      <p class="muted" data-i18n="auditSub">أدخل بيانات النطاق وأكّد التفويض لتجهيز ملخص الطلب قبل الإرسال.</p>
+      <form id="audit-form">
+        <div class="row" style="margin-bottom:10px;">
+          <input id="audit-domain" type="text" placeholder="example.com" />
+          <select id="audit-plan">
+            <option value="الفحص الأساسي — $29">الفحص الأساسي — $29</option>
+            <option value="التدقيق الشامل — $99" selected>التدقيق الشامل — $99</option>
+            <option value="درع مستمر — $59/شهر">درع مستمر — $59/شهر</option>
+            <option value="تحصين مخصص — يبدأ من $250">تحصين مخصص — يبدأ من $250</option>
+          </select>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <input id="audit-reply" type="text" placeholder="mabdelbagi874@gmail.com or @handle" />
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+          <input type="checkbox" id="audit-auth-check" required />
+          <span data-i18n="auditCheck">أقرّ بأنني مالك النطاق أو مفوّض خطياً بإجراء الفحص والتدقيق ضمن الحدود المتفق عليها.</span>
+        </label>
+        <div class="row">
+          <button type="button" id="copy-audit-summary-btn" data-i18n="copySummary">نسخ الملخص</button>
+          <button type="submit" class="primary" data-i18n="sendWa">تجهيز وإرسال عبر واتساب</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card no-print" id="tips-section">
+      <h2 style="margin-top:0;" data-i18n="tipsTitle">نصائح ويب وأمن سيبراني (ممنهجة وحديثة)</h2>
+      <div class="tips-grid">
+        <div class="tip-box">
+          <span class="badge" data-i18n="tip1Badge">01 • النقل والتشفير</span>
+          <h3 data-i18n="tip1H">HTTPS + HSTS الصارم</h3>
+          <p class="muted" style="margin:0;" data-i18n="tip1P">فعّل <code>Strict-Transport-Security</code> مع <code>includeSubDomains</code>، وتأكد من تجديد شهادات TLS آلياً ومنع الرجوع إلى HTTP.</p>
+        </div>
+        <div class="tip-box">
+          <span class="badge" data-i18n="tip2Badge">02 • حماية المتصفح</span>
+          <h3 data-i18n="tip2H">CSP وClickjacking</h3>
+          <p class="muted" style="margin:0;" data-i18n="tip2P">اعزل المصادر عبر <code>Content-Security-Policy</code> و<code>frame-ancestors 'none'</code>، وأضف <code>X-Content-Type-Options: nosniff</code>.</p>
+        </div>
+        <div class="tip-box">
+          <span class="badge" data-i18n="tip3Badge">03 • سلامة البريد</span>
+          <h3 data-i18n="tip3H">SPF وDMARC وCAA</h3>
+          <p class="muted" style="margin:0;" data-i18n="tip3P">قيّد إرسال النطاق عبر SPF وDMARC (ابدأ بـ <code>p=quarantine</code> ثم <code>reject</code>)، وحدد جهات إصدار الشهادات عبر CAA.</p>
+        </div>
+        <div class="tip-box">
+          <span class="badge" data-i18n="tip4Badge">04 • الإفصاح المنظّم</span>
+          <h3 data-i18n="tip4H">RFC 9116 security.txt</h3>
+          <p class="muted" style="margin:0;" data-i18n="tip4P">انشر <code>/.well-known/security.txt</code> بقنوات رسمية، سياسة تفويض واضحة، وتاريخ انتهاء دوري.</p>
+        </div>
+        <div class="tip-box">
+          <span class="badge" data-i18n="tip5Badge">05 • الهوية والوصول</span>
+          <h3 data-i18n="tip5H">MFA ومبدأ أقل صلاحية</h3>
+          <p class="muted" style="margin:0;" data-i18n="tip5P">استخدم MFA للوحات DNS وCloudflare، وافصل مفاتيح API حسب البيئة والصلاحية.</p>
+        </div>
+        <div class="tip-box">
+          <span class="badge" data-i18n="tip6Badge">06 • تقليل السطح الهجومي</span>
+          <h3 data-i18n="tip6H">إثبات الملكية قبل الفحص</h3>
+          <p class="muted" style="margin:0;" data-i18n="tip6P">اعتمد التحقق عبر TXT للنطاقات الحساسة، وراجع السجلات الفرعية المنسية لتفادي Subdomain Takeover.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card no-print" id="faq">
+      <h2 style="margin-top:0;" data-i18n="faqTitle">الأسئلة الشائعة</h2>
+      <details>
+        <summary data-i18n="faqQ1">هل الفحص آمن ولا يسبب توقفاً للموقع؟</summary>
+        <p class="muted" style="margin:8px 0 0;" data-i18n="faqA1">نعم، الفحص غير تداخلي ويعتمد على قراءة الترويسات وسجلات DNS وملف security.txt فقط دون أي اختبار ضغط أو استغلال.</p>
+      </details>
+      <details>
+        <summary data-i18n="faqQ2">هل أحتاج إلى تفويض أو إثبات ملكية للنطاق؟</summary>
+        <p class="muted" style="margin:8px 0 0;" data-i18n="faqA2">نعم، يُشترط إقرار التفويض الخطي لطلبات التدقيق، ويمكن تفعيل التحقق عبر سجل TXT قبل الفحص المباشر.</p>
+      </details>
+      <details>
+        <summary data-i18n="faqQ3">كيف يتم الدفع وما هي مدة التسليم؟</summary>
+        <p class="muted" style="margin:8px 0 0;" data-i18n="faqA3">يتم التنسيق بعد تأكيد النطاق والباقة عبر القنوات الرسمية، وتُسلّم التقارير وفق نطاق الباقة المختارة.</p>
+      </details>
+    </section>
+
+    <section class="card no-print" id="about-section">
+      <h2 style="margin-top:0;" data-i18n="aboutTitle">سياسة الخصوصية ونطاق التفويض — ولمحة عن WEB SHIELD</h2>
+      <p class="muted" data-i18n="aboutP1">1. سياسة الخصوصية والبيانات: تُعالج معاينة الترويسات ومولّد security.txt محلياً داخل متصفحك. عند إرسال طلب تدقيق، تُستخدم بيانات النطاق ووسيلة التواصل فقط لإعداد التقرير ومتابعة الطلب.</p>
+      <p class="muted" style="margin-bottom:0;" data-i18n="aboutP2">2. نطاق التفويض والامتثال القانوني: تلتزم منصة Web Shield بالفحص غير التداخلي فقط (HTTP headers، security.txt، SPF/DMARC/CAA) ويُحظر أي اختبار ضغط أو استغلال.</p>
+    </section>
+
+    <section class="card no-print" id="contact">
+      <h2 style="margin-top:0;" data-i18n="contactTitle">تواصل معنا</h2>
+      <p class="muted" data-i18n="contactSub">للاستفسارات المباشرة أو متابعة طلبات التدقيق عبر القنوات الرسمية لدرع الويب.</p>
+      <div class="contact-grid">
+        <a class="contact-btn email" href="mailto:mabdelbagi874@gmail.com" data-i18n="cEmail">البريد الإلكتروني</a>
+        <a class="contact-btn whatsapp" href="https://wa.me/249918914273?s=t" target="_blank" rel="noopener noreferrer" data-i18n="cWa">واتساب</a>
+        <a class="contact-btn telegram" href="https://t.me/mabdelbagi" target="_blank" rel="noopener noreferrer" data-i18n="cTg">تيليجرام</a>
+        <a class="contact-btn facebook" href="https://www.facebook.com/zoolmzagat.alshikh" target="_blank" rel="noopener noreferrer" data-i18n="cFb">فيسبوك</a>
+        <a class="contact-btn instagram" href="https://www.instagram.com/zerion_zezo?jplx=Mzh6Y2dwN2N6N3E3" target="_blank" rel="noopener noreferrer" data-i18n="cIg">إنستغرام</a>
+      </div>
+    </section>
+
+    <footer class="no-print" style="margin-top:24px; padding-top:14px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; font-size:0.88rem; color:var(--muted);">
+      <div data-i18n="footerCopy">© 2026 درع الويب | Web Shield. جميع الحقوق محفوظة.</div>
+      <div data-i18n="footerMeta">سياسة الخصوصية ونطاق التفويض • التحديث: ديسمبر 2026</div>
+    </footer>
+  </div>
+
+  <!-- الدرج الجانبي -->
+  <div class="drawer-backdrop no-print" id="drawer-backdrop"></div>
+  <aside class="drawer no-print" id="drawer" aria-label="Web Shield Drawer">
+    <div class="drawer-head">
+      <strong>WEB SHIELD</strong>
+      <button type="button" id="close-drawer-btn">✕</button>
+    </div>
+    <a class="drawer-link" href="#top"><span data-i18n="dHome">صفحة ويب WEB SHIELD الرئيسية</span><span>↑</span></a>
+    <a class="drawer-link" href="#headers-inspector"><span data-i18n="navHeaders">فحص الترويسات</span><span>01</span></a>
+    <a class="drawer-link" href="#plans"><span data-i18n="navPlans">الباقات</span><span>02</span></a>
+    <a class="drawer-link" href="#security-txt-generator"><span data-i18n="navSecTxt">security.txt</span><span>03</span></a>
+    <a class="drawer-link" href="#audit-request"><span data-i18n="navAudit">طلب تدقيق</span><span>04</span></a>
+    <a class="drawer-link" href="#tips-section"><span data-i18n="dTips">نصائح ويب وأمن سيبراني</span><span>05</span></a>
+    <a class="drawer-link" href="#faq"><span data-i18n="navFaq">الأسئلة الشائعة</span><span>06</span></a>
+    <a class="drawer-link" href="#about-section"><span data-i18n="dAbout">لمحة عن WEB SHIELD</span><span>07</span></a>
+    <a class="drawer-link" href="#contact"><span data-i18n="navContact">تواصل معنا</span><span>08</span></a>
+    <button type="button" class="drawer-link" id="drawer-account-btn"><span data-i18n="dAccount">حسابك (تسجيل دخول / إنشاء حساب)</span><span>→</span></button>
+    <button type="button" class="drawer-link" id="drawer-logout-btn" style="border-color:rgba(239,68,68,0.5); color:#fecaca;"><span data-i18n="dLogout">خروج</span><span>×</span></button>
+  </aside>
+
+  <!-- نافذة الحساب -->
+  <div class="modal-backdrop no-print" id="auth-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="drawer-head">
+        <strong data-i18n="authTitle">حسابك — Web Shield</strong>
+        <button type="button" id="close-auth-btn">✕</button>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="primary" id="tab-signup" data-i18n="tabSignup">إنشاء حساب</button>
+        <button type="button" id="tab-login" data-i18n="tabLogin">تسجيل دخول</button>
+      </div>
+      <button type="button" class="google-btn" id="google-auth-btn">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.5z"/>
+        </svg>
+        <span data-i18n="googleAuth">المتابعة عبر Google</span>
+      </button>
+      <button type="button" class="email-btn" id="focus-email-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>
+        </svg>
+        <span data-i18n="emailAuth">البريد الإلكتروني</span>
+      </button>
+      <form id="email-auth-form">
+        <div class="row" style="margin-bottom:8px;">
+          <input id="auth-email" type="email" required placeholder="name@example.com" />
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <input id="auth-password" type="password" required minlength="8" placeholder="Password (8+ chars)" />
+        </div>
+        <button type="submit" class="primary" style="width:100%;" id="email-submit-btn">تأكيد إنشاء الحساب</button>
+      </form>
+      <p class="muted" style="margin:10px 0 0; font-size:0.78rem;" data-i18n="authNote">معاينة جلسة محلية (localStorage) مناسبة لـ Tiiny.host.</p>
+    </div>
+  </div>
+
+  <div class="toast no-print" id="toast"></div>
+
+  <script>
+    const WORKER_API_URL = 'https://tight-leaf-5ee3.mabdelbagi874-bd1.workers.dev/api/scan';
+    const SESSION_KEY = 'web_shield_session_v1';
+    const LANG_KEY = 'web_shield_lang_v1';
+
+    const DICT = {
+      ar: {
+        langBtn: 'EN',
+        guest: 'وضع الزائر',
+        brandSub: 'درع الويب • CYBER AUDIT & DEFENSE',
+        navHeaders: 'فحص الترويسات', navPlans: 'الباقات', navSecTxt: 'security.txt',
+        navAudit: 'طلب تدقيق', navFaq: 'الأسئلة الشائعة', navContact: 'تواصل معنا',
+        heroTitle: 'فحص وتدقيق أمان المواقع بوضوح واحتراف',
+        heroSub: 'ابدأ بمعاينة الترويسات الأمنية لنطاقك، ولّد ملف security.txt، اختر الباقة المناسبة، وأرسل طلب التدقيق مع تأكيد التفويض الخطي.',
+        quickScan: 'فحص سريع',
+        heroNote: 'جميع خدمات الفحص والتدقيق غير تداخلية وتُنفّذ ضمن الحدود المتفق عليها بتفويض مالك النطاق.',
+        inspectorTitle: 'مُعاين الترويسات الأمنية وDNS (Headers & DNS Inspector)',
+        inspectorSub: 'استعرض حالة الترويسات الأساسية لنطاقك، واحسب درجة الجاهزية، وصدّر التقرير بصيغة JSON أو PDF.',
+        txtTitle: 'إثبات ملكية النطاق الأولي (TXT Ownership Verification)',
+        genTxtBtn: 'توليد رمز تحقق TXT',
+        requireTxt: 'اشتراط التحقق من TXT قبل الفحص المباشر',
+        liveScan: 'فحص مباشر', sampleGood: 'مثال موقع محصّن', sampleWeak: 'مثال موقع ضعيف',
+        scoreLabel: 'الدرجة الأمنية', targetMetaInit: 'منخفضة — لم يتم إجراء فحص بعد.', dnsSummaryLabel: 'ملخص DNS وTLS',
+        pts25: '+25 نقطة', pts30: '+30 نقطة', pts15: '+15 نقطة',
+        hstsDesc: 'يفرض استخدام HTTPS ويمنع الرجوع إلى اتصال غير مشفّر.',
+        cspDesc: 'يحدّ من مصادر السكربتات والموارد لتقليل خطر XSS وحقن المحتوى.',
+        xfoDesc: 'يمنع تضمين موقعك داخل إطارات خارجية لتفادي Clickjacking.',
+        xctoDesc: 'يمنع المتصفح من تخمين نوع الملفات خلاف الترويسة المعلنة.',
+        refDesc: 'يتحكم في كمية بيانات المسار المرسلة عند الانتقال لمواقع أخرى.',
+        exportJson: 'تصدير JSON', printPdf: 'طباعة / حفظ PDF', copyReport: 'نسخ تقرير الترويسات', attachAudit: 'إرفاق التقرير بطلب التدقيق',
+        plansTitle: 'الباقات والأسعار',
+        plan1Title: 'الفحص الأساسي', plan1Price: '$29 / لمرة واحدة', plan1Sub: 'للصفحات التعريفية والمواقع الجديدة.',
+        plan1B1: 'فحص خارجي لـ HTTPS وترويسات الحماية', plan1B2: 'مراجعة سجلات SPF وDMARC', plan1B3: 'ملخص إصلاحات فوري',
+        plan2Title: 'التدقيق الشامل', plan2Price: '$99 / لمرة واحدة', plan2Sub: 'للمتاجر والمنصات التي تستقبل بيانات وعملاء.',
+        plan2B1: 'كل ما في الفحص الأساسي', plan2B2: 'تدقيق أعمق لـ DNS والواجهات الظاهرة', plan2B3: 'تقرير أولويات + تحقق بعد الإصلاح',
+        plan3Title: 'درع مستمر', plan3Price: '$59 / شهرياً', plan3Sub: 'لمتابعة التغييرات والشهادات بشكل دوري.',
+        plan3B1: 'مراقبة دورية وتنبيهات انتهاء الشهادات', plan3B2: 'تنبيه عند تغيّر سجلات DNS الأساسية', plan3B3: 'تقرير شهري وسجل تدقيق',
+        plan4Title: 'تحصين مخصص', plan4Price: 'يبدأ من $250', plan4Sub: 'للمشاريع ذات المتطلبات الصارمة أو الطارئة.',
+        plan4B1: 'نطاق تدقيق مخصص حسب المعمارية', plan4B2: 'مراجعة سياسات الوصول والترويسات', plan4B3: 'مرافقة تقنية أثناء المعالجة',
+        orderPlan: 'اطلب الباقة', subscribePlan: 'اشترك الآن', requestQuote: 'اطلب عرض سعر',
+        plansNote: 'جميع خدمات الفحص والتدقيق تُنفّذ ضمن الحدود المتفق عليها وبتفويض واضح من مالك النطاق.',
+        secTxtTitle: 'مولّد ملف security.txt',
+        secTxtSub: 'أنشئ ملف إفصاح أمني قياسي للنطاقات المفحوصة، ثم انسخه أو حمّله لرفعه تحت مسار /.well-known/security.txt.',
+        generateBtn: 'توليد', copySecTxt: 'نسخ security.txt', downloadFile: 'تحميل الملف',
+        cpanelNote: 'public_html/.well-known/security.txt — ارفع الملف إلى المسار وتأكد من فتحه عبر HTTPS.',
+        cfNote: 'public/.well-known/security.txt — انشره في Pages أو اضبط توجيهاً من /.well-known/security.txt.',
+        auditTitle: 'طلب تدقيق وتأكيد التفويض', auditSub: 'أدخل بيانات النطاق وأكّد التفويض لتجهيز ملخص الطلب قبل الإرسال.',
+        auditCheck: 'أقرّ بأنني مالك النطاق أو مفوّض خطياً بإجراء الفحص والتدقيق ضمن الحدود المتفق عليها.',
+        copySummary: 'نسخ الملخص', sendWa: 'تجهيز وإرسال عبر واتساب',
+        tipsTitle: 'نصائح ويب وأمن سيبراني (ممنهجة وحديثة)',
+        tip1Badge: '01 • النقل والتشفير', tip1H: 'HTTPS + HSTS الصارم', tip1P: 'فعّل Strict-Transport-Security مع includeSubDomains وتأكد من تجديد شهادات TLS آلياً.',
+        tip2Badge: '02 • حماية المتصفح', tip2H: 'CSP وClickjacking', tip2P: 'اعزل المصادر عبر Content-Security-Policy وframe-ancestors none وX-Content-Type-Options: nosniff.',
+        tip3Badge: '03 • سلامة البريد', tip3H: 'SPF وDMARC وCAA', tip3P: 'قيّد إرسال النطاق عبر SPF وDMARC وحدد جهات إصدار الشهادات عبر CAA.',
+        tip4Badge: '04 • الإفصاح المنظّم', tip4H: 'RFC 9116 security.txt', tip4P: 'انشر /.well-known/security.txt بقنوات رسمية وسياسة تفويض واضحة.',
+        tip5Badge: '05 • الهوية والوصول', tip5H: 'MFA ومبدأ أقل صلاحية', tip5P: 'استخدم MFA للوحات DNS وCloudflare وافصل مفاتيح API حسب البيئة.',
+        tip6Badge: '06 • تقليل السطح الهجومي', tip6H: 'إثبات الملكية قبل الفحص', tip6P: 'اعتمد التحقق عبر TXT للنطاقات الحساسة وراجع السجلات الفرعية المنسية.',
+        faqTitle: 'الأسئلة الشائعة',
+        faqQ1: 'هل الفحص آمن ولا يسبب توقفاً للموقع؟', faqA1: 'نعم، الفحص غير تداخلي ويعتمد على قراءة الترويسات وسجلات DNS وملف security.txt فقط.',
+        faqQ2: 'هل أحتاج إلى تفويض أو إثبات ملكية للنطاق؟', faqA2: 'نعم، يُشترط إقرار التفويض الخطي لطلبات التدقيق، ويمكن تفعيل التحقق عبر TXT.',
+        faqQ3: 'كيف يتم الدفع وما هي مدة التسليم؟', faqA3: 'يتم التنسيق بعد تأكيد النطاق والباقة عبر القنوات الرسمية.',
+        aboutTitle: 'سياسة الخصوصية ونطاق التفويض — ولمحة عن WEB SHIELD',
+        aboutP1: '1. سياسة الخصوصية والبيانات: تُعالج معاينة الترويسات ومولّد security.txt محلياً داخل متصفحك.',
+        aboutP2: '2. نطاق التفويض والامتثال القانوني: تلتزم منصة Web Shield بالفحص غير التداخلي فقط ويُحظر أي اختبار ضغط.',
+        contactTitle: 'تواصل معنا', contactSub: 'للاستفسارات المباشرة أو متابعة طلبات التدقيق عبر القنوات الرسمية لدرع الويب.',
+        cEmail: 'البريد الإلكتروني', cWa: 'واتساب', cTg: 'تيليجرام', cFb: 'فيسبوك', cIg: 'إنستغرام',
+        footerCopy: '© 2026 درع الويب | Web Shield. جميع الحقوق محفوظة.',
+        footerMeta: 'سياسة الخصوصية ونطاق التفويض • التحديث: ديسمبر 2026',
+        dHome: 'صفحة ويب WEB SHIELD الرئيسية', dTips: 'نصائح ويب وأمن سيبراني', dAbout: 'لمحة عن WEB SHIELD',
+        dAccount: 'حسابك (تسجيل دخول / إنشاء حساب)', dLogout: 'خروج',
+        authTitle: 'حسابك — Web Shield', tabSignup: 'إنشاء حساب', tabLogin: 'تسجيل دخول',
+        googleAuth: 'المتابعة عبر Google', emailAuth: 'البريد الإلكتروني',
+        emailSubmitSignup: 'تأكيد إنشاء الحساب', emailSubmitLogin: 'تسجيل الدخول بالبريد',
+        authNote: 'معاينة جلسة محلية (localStorage) مناسبة لـ Tiiny.host.',
+        invalidDomain: 'أدخل اسم نطاق صحيحاً مثل cloudflare.com.',
+        needTxt: 'أدخل رمز التحقق TXT أولاً.',
+        scanning: 'جاري الفحص المباشر عبر Cloudflare Worker...',
+        scanOk: 'اكتمل الفحص المباشر بنجاح.',
+        scanErr: 'تعذر الفحص المباشر',
+        logoutToast: 'تم تسجيل الخروج.'
+      },
+      en: {
+        langBtn: 'AR',
+        guest: 'Guest mode',
+        brandSub: 'Web Shield • CYBER AUDIT & DEFENSE',
+        navHeaders: 'Headers & DNS', navPlans: 'Plans', navSecTxt: 'security.txt',
+        navAudit: 'Audit Request', navFaq: 'FAQ', navContact: 'Contact Us',
+        heroTitle: 'Authorized Website Security Auditing with Clarity',
+        heroSub: 'Inspect security headers, generate security.txt, choose a plan, and submit an authorized audit request.',
+        quickScan: 'Quick Scan',
+        heroNote: 'All scans and audits are non-intrusive and performed within agreed scope with domain owner authorization.',
+        inspectorTitle: 'Security Headers & DNS Inspector',
+        inspectorSub: 'Review key headers, compute a readiness score, and export JSON or PDF reports.',
+        txtTitle: 'Initial TXT Ownership Verification',
+        genTxtBtn: 'Generate TXT Token',
+        requireTxt: 'Require TXT token before live scan',
+        liveScan: 'Live Scan', sampleGood: 'Hardened Sample', sampleWeak: 'Weak Sample',
+        scoreLabel: 'Security Score', targetMetaInit: 'Low — no scan executed yet.', dnsSummaryLabel: 'DNS & TLS Summary',
+        pts25: '+25 pts', pts30: '+30 pts', pts15: '+15 pts',
+        hstsDesc: 'Enforces HTTPS and prevents downgrade to unencrypted connections.',
+        cspDesc: 'Restricts script and asset sources to reduce XSS and injection risk.',
+        xfoDesc: 'Prevents framing your site in external iframes (Clickjacking).',
+        xctoDesc: 'Stops browsers from MIME-sniffing beyond the declared content type.',
+        refDesc: 'Controls referrer path leakage on cross-origin navigation.',
+        exportJson: 'Export JSON', printPdf: 'Print / Save PDF', copyReport: 'Copy Report', attachAudit: 'Attach to Audit Request',
+        plansTitle: 'Plans & Pricing',
+        plan1Title: 'Basic Scan', plan1Price: '$29 / one-time', plan1Sub: 'For landing pages and new websites.',
+        plan1B1: 'External HTTPS & security headers check', plan1B2: 'SPF & DMARC record review', plan1B3: 'Immediate remediation summary',
+        plan2Title: 'Full Audit', plan2Price: '$99 / one-time', plan2Sub: 'For stores and platforms handling customer data.',
+        plan2B1: 'Everything in Basic Scan', plan2B2: 'Deeper DNS & exposed surface review', plan2B3: 'Priority report + re-check',
+        plan3Title: 'Continuous Shield', plan3Price: '$59 / month', plan3Sub: 'Ongoing tracking for certs and DNS changes.',
+        plan3B1: 'Periodic checks & expiry alerts', plan3B2: 'Core DNS record change alerts', plan3B3: 'Monthly report & audit log',
+        plan4Title: 'Custom Hardening', plan4Price: 'From $250', plan4Sub: 'For strict architectures or urgent needs.',
+        plan4B1: 'Architecture-tailored scope', plan4B2: 'Access & header policy review', plan4B3: 'Hands-on remediation support',
+        orderPlan: 'Select Plan', subscribePlan: 'Subscribe', requestQuote: 'Request Quote',
+        plansNote: 'All audits run strictly within agreed boundaries and authorized ownership.',
+        secTxtTitle: 'security.txt Generator',
+        secTxtSub: 'Generate an RFC 9116 disclosure file and publish it at /.well-known/security.txt.',
+        generateBtn: 'Generate', copySecTxt: 'Copy security.txt', downloadFile: 'Download File',
+        cpanelNote: 'public_html/.well-known/security.txt — upload and verify over HTTPS.',
+        cfNote: 'public/.well-known/security.txt — publish in Pages or route /.well-known/security.txt.',
+        auditTitle: 'Audit Request & Authorization', auditSub: 'Enter domain details and confirm authorization to prepare your request.',
+        auditCheck: 'I confirm I am the domain owner or formally authorized for this assessment.',
+        copySummary: 'Copy Summary', sendWa: 'Prepare & Send on WhatsApp',
+        tipsTitle: 'Modern Web & Cybersecurity Tips',
+        tip1Badge: '01 • Transport', tip1H: 'Strict HTTPS + HSTS', tip1P: 'Enable Strict-Transport-Security with includeSubDomains and automated TLS renewal.',
+        tip2Badge: '02 • Browser Defense', tip2H: 'CSP & Clickjacking', tip2P: 'Isolate sources with Content-Security-Policy, frame-ancestors none, and nosniff.',
+        tip3Badge: '03 • Mail Hygiene', tip3H: 'SPF, DMARC & CAA', tip3P: 'Restrict senders with SPF/DMARC and lock CAs with CAA records.',
+        tip4Badge: '04 • Disclosure', tip4H: 'RFC 9116 security.txt', tip4P: 'Publish /.well-known/security.txt with official contacts and clear policy.',
+        tip5Badge: '05 • Identity', tip5H: 'MFA & Least Privilege', tip5P: 'Use MFA for DNS/Cloudflare panels and scope API tokens per environment.',
+        tip6Badge: '06 • Attack Surface', tip6H: 'TXT Ownership Check', tip6P: 'Verify TXT ownership for sensitive domains and audit stale subdomains.',
+        faqTitle: 'Frequently Asked Questions',
+        faqQ1: 'Is scanning safe and non-disruptive?', faqA1: 'Yes, non-intrusive checks only read headers, DNS records, and security.txt.',
+        faqQ2: 'Do I need authorization or TXT proof?', faqA2: 'Yes, written authorization is required for audits, and TXT proof can be enforced.',
+        faqQ3: 'How are billing and delivery handled?', faqA3: 'Coordinated via official channels after confirming domain and plan.',
+        aboutTitle: 'Privacy Policy, Authorization Scope & About WEB SHIELD',
+        aboutP1: '1. Privacy & Data: Header previews and security.txt generation run locally in your browser.',
+        aboutP2: '2. Authorization & Compliance: Web Shield performs non-intrusive checks only; stress testing is prohibited.',
+        contactTitle: 'Contact Us', contactSub: 'Direct inquiries and audit follow-ups via official Web Shield channels.',
+        cEmail: 'Email', cWa: 'WhatsApp', cTg: 'Telegram', cFb: 'Facebook', cIg: 'Instagram',
+        footerCopy: '© 2026 Web Shield. All rights reserved.',
+        footerMeta: 'Privacy & Authorization • Updated: Dec 2026',
+        dHome: 'WEB SHIELD Home', dTips: 'Web & Cyber Tips', dAbout: 'About WEB SHIELD',
+        dAccount: 'Account (Sign In / Sign Up)', dLogout: 'Sign Out',
+        authTitle: 'Account — Web Shield', tabSignup: 'Sign Up', tabLogin: 'Log In',
+        googleAuth: 'Continue with Google', emailAuth: 'Email Address',
+        emailSubmitSignup: 'Create Account', emailSubmitLogin: 'Sign In with Email',
+        authNote: 'Local session preview (localStorage) suitable for Tiiny.host.',
+        invalidDomain: 'Enter a valid domain such as cloudflare.com.',
+        needTxt: 'Enter a TXT verification token first.',
+        scanning: 'Running live scan via Cloudflare Worker...',
+        scanOk: 'Live scan completed.',
+        scanErr: 'Live scan failed',
+        logoutToast: 'Signed out.'
+      }
+    };
+
+    let lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ar';
+    let lastReport = null;
+    let authMode = 'signup';
+    const t = () => DICT[lang];
+
+    const drawer = document.getElementById('drawer');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    const authModal = document.getElementById('auth-modal');
+    const feedback = document.getElementById('feedback');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function normalizeDomain(raw) {
+      return String(raw || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    }
+
+    function openDrawer() { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); }
+    function closeDrawer() { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); }
+    document.getElementById('menu-toggle-btn').addEventListener('click', openDrawer);
+    document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', closeDrawer);
+    drawer.querySelectorAll('a.drawer-link').forEach((a) => a.addEventListener('click', closeDrawer));
+
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (_) { return null; }
+    }
+    function setSession(s) {
+      if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      else localStorage.removeItem(SESSION_KEY);
+      renderSession();
+    }
+    function renderSession() {
+      const s = getSession();
+      document.getElementById('session-badge').textContent = s ? `${s.provider}: ${s.email}` : t().guest;
+    }
+
+    function applyLanguage(nextLang) {
+      lang = nextLang === 'en' ? 'en' : 'ar';
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn').textContent = t().langBtn;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (Object.prototype.hasOwnProperty.call(t(), key)) {
+          el.textContent = t()[key];
+        }
+      });
+      document.getElementById('email-submit-btn').textContent =
+        authMode === 'signup' ? t().emailSubmitSignup : t().emailSubmitLogin;
+      renderSession();
+    }
+
+    function openAuthModal(mode = 'signup') {
+      authMode = mode;
+      document.getElementById('tab-signup').className = mode === 'signup' ? 'primary' : '';
+      document.getElementById('tab-login').className = mode === 'login' ? 'primary' : '';
+      document.getElementById('email-submit-btn').textContent =
+        mode === 'signup' ? t().emailSubmitSignup : t().emailSubmitLogin;
+      authModal.classList.add('open');
+    }
+    function closeAuthModal() { authModal.classList.remove('open'); }
+
+    document.getElementById('drawer-account-btn').addEventListener('click', () => { closeDrawer(); openAuthModal('signup'); });
+    document.getElementById('drawer-logout-btn').addEventListener('click', () => { setSession(null); closeDrawer(); showToast(t().logoutToast); });
+    document.getElementById('close-auth-btn').addEventListener('click', closeAuthModal);
+    authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
+    document.getElementById('tab-signup').addEventListener('click', () => openAuthModal('signup'));
+    document.getElementById('tab-login').addEventListener('click', () => openAuthModal('login'));
+    document.getElementById('focus-email-btn').addEventListener('click', () => document.getElementById('auth-email').focus());
+    document.getElementById('google-auth-btn').addEventListener('click', () => {
+      setSession({ email: 'member.google@gmail.com', provider: 'Google' });
+      closeAuthModal();
+      showToast('Google OK');
+    });
+    document.getElementById('email-auth-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      if (!email) return;
+      setSession({ email, provider: 'Email' });
+      closeAuthModal();
+      showToast(email);
+    });
+
+    document.getElementById('lang-btn').addEventListener('click', () => applyLanguage(lang === 'ar' ? 'en' : 'ar'));
+
+    document.getElementById('gen-txt-btn').addEventListener('click', () => {
+      const code = 'webshield-verify=' + Math.random().toString(36).slice(2, 12);
+      document.getElementById('txt-token-display').textContent = code;
+      document.getElementById('token-input').value = code;
+    });
+
+    function applySample(type) {
+      const isGood = type === 'good';
+      const domain = isGood ? 'cloudflare.com' : 'example.com';
+      const score = isGood ? 100 : 0;
+      document.getElementById('domain-input').value = domain;
+      document.getElementById('score-value').textContent = `${score} / 100`;
+      document.getElementById('target-meta').textContent = isGood ? `${domain} — 100` : `${domain} — 0`;
+      lastReport = { domain, score, mode: 'sample' };
+      document.getElementById('report-output').textContent = JSON.stringify(lastReport, null, 2);
+    }
+    document.getElementById('sample-good-btn').addEventListener('click', () => applySample('good'));
+    document.getElementById('sample-weak-btn').addEventListener('click', () => applySample('weak'));
+
+    document.getElementById('hero-quick-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('domain-input').value = document.getElementById('hero-domain-input').value;
+      document.getElementById('headers-inspector').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('scan-form').requestSubmit();
+    });
+
+    document.getElementById('scan-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const domain = normalizeDomain(document.getElementById('domain-input').value);
+      const token = document.getElementById('token-input').value.trim();
+      if (!domain || !domain.includes('.')) { feedback.textContent = t().invalidDomain; return; }
+      if (document.getElementById('require-txt-check').checked && !token) { feedback.textContent = t().needTxt; return; }
+      feedback.textContent = t().scanning;
+      try {
+        const res = await fetch(WORKER_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain, verifyToken: token || undefined })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        lastReport = data;
+        document.getElementById('report-output').textContent = JSON.stringify(data, null, 2);
+        document.getElementById('score-value').textContent = `${data.score ?? '--'} / 100`;
+        document.getElementById('target-meta').textContent = data.domain || domain;
+        feedback.textContent = t().scanOk;
+      } catch (err) {
+        feedback.textContent = `${t().scanErr} (${err.message})`;
+      }
+    });
+
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(lastReport || { note: 'No scan executed yet' }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `web-shield-${normalizeDomain(document.getElementById('domain-input').value) || 'report'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById('print-pdf-btn').addEventListener('click', () => window.print());
+    document.getElementById('copy-summary-btn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(document.getElementById('report-output').textContent); showToast('OK'); }
+      catch (_) { showToast('ERR'); }
+    });
+
+    document.getElementById('gen-sectxt-btn').addEventListener('click', () => {
+      const domain = normalizeDomain(document.getElementById('sectxt-domain').value || document.getElementById('domain-input').value) || 'example.com';
+      const rawContact = document.getElementById('contact-input').value.trim() || 'mabdelbagi874@gmail.com';
+      const contact = rawContact.startsWith('mailto:') || rawContact.startsWith('https:') ? rawContact : `mailto:${rawContact}`;
+      const days = Math.max(1, parseInt(document.getElementById('sectxt-days').value, 10) || 180);
+      const expires = new Date(Date.now() + days * 86400000).toISOString();
+      document.getElementById('sectxt-output').textContent =
+`Contact: ${contact}
+Contact: https://wa.me/249918914273?s=t
+Contact: https://t.me/mabdelbagi
+Contact: https://www.facebook.com/zoolmzagat.alshikh
+Contact: https://www.instagram.com/zerion_zezo?jplx=Mzh6Y2dwN2N6N3E3
+Expires: ${expires}
+Preferred-Languages: ar, en
+Policy: https://web-shield.tiiny.site/#audit-request
+Canonical: https://${domain}/.well-known/security.txt`;
+    });
+
+    document.getElementById('copy-sectxt-btn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(document.getElementById('sectxt-output').textContent); showToast('OK'); }
+      catch (_) { showToast('ERR'); }
+    });
+
+    document.getElementById('download-sectxt-btn').addEventListener('click', () => {
+      const blob = new Blob([document.getElementById('sectxt-output').textContent], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'security.txt'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    document.querySelectorAll('[data-plan]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('audit-plan').value = btn.getAttribute('data-plan');
+      });
+    });
+
+    function buildAuditSummary() {
+      const domain = normalizeDomain(document.getElementById('audit-domain').value || document.getElementById('domain-input').value) || 'example.com';
+      const plan = document.getElementById('audit-plan').value;
+      const reply = document.getElementById('audit-reply').value.trim() || 'mabdelbagi874@gmail.com';
+      return `Web Shield Audit Request\nDomain: ${domain}\nPlan: ${plan}\nReply: ${reply}\nAuthorization: Confirmed`;
+    }
+
+    document.getElementById('copy-audit-summary-btn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(buildAuditSummary()); showToast('OK'); }
+      catch (_) { showToast('ERR'); }
+    });
+
+    document.getElementById('audit-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!document.getElementById('audit-auth-check').checked) return;
+      const msg = encodeURIComponent(buildAuditSummary());
+      window.open(`https://wa.me/249918914273?text=${msg}`, '_blank', 'noopener,noreferrer');
+    });
+
+    applyLanguage(lang);
+	const API_URL = "https://tight-leaf-5ee3.mabdelbagi874-bd1.workers.dev";
+
+const wsAuthHeaders = () => {
+  const token = localStorage.getItem("ws_token");
+  return token
+    ? { "Content-Type": "application/json", Authorization: `Bearer ${token}` }
+    : { "Content-Type": "application/json" };
+};
+
+async function registerUser(email, password) {
+  const res = await fetch(`${API_URL}/api/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json();
+  if (data.token) localStorage.setItem("ws_token", data.token);
+  return data;
+}
+
+async function loginUser(email, password) {
+  const res = await fetch(`${API_URL}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json();
+  if (data.token) localStorage.setItem("ws_token", data.token);
+  return data;
+}
+
+async function scanDomain(domain) {
+  const res = await fetch(`${API_URL}/api/scan?domain=${encodeURIComponent(domain)}`);
+  return res.json();
+}
+
+async function saveReport(report) {
+  const res = await fetch(`${API_URL}/api/reports`, {
+    method: "POST",
+    headers: wsAuthHeaders(),
+    body: JSON.stringify(report),
+  });
+  return res.json();
+}
+
+async function getReports() {
+  const res = await fetch(`${API_URL}/api/reports`, {
+    headers: wsAuthHeaders(),
+  });
+  return res.json();
+}
+  </script>
+</body>
+</html>

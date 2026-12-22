@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07111f" />
+      <stop offset="55%" stop-color="#0e243d" />
+      <stop offset="100%" stop-color="#081629" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00e5a8" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <circle cx="1040" cy="110" r="220" fill="#00e5a8" fill-opacity="0.07" />
+  <circle cx="160" cy="540" r="240" fill="#38bdf8" fill-opacity="0.08" />
+
+  <rect x="48" y="48" width="1104" height="534" rx="28" fill="#0b1b2e" stroke="#1e3a5f" stroke-width="2" />
+
+  
+  <path d="M165 150 L235 178 V245 C235 298 205 335 165 352 C125 335 95 298 95 245 V178 Z" fill="#0f2b47" stroke="url(#accent)" stroke-width="5" />
+  <path d="M140 245 L158 263 L194 222" fill="none" stroke="#00e5a8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <text x="285" y="210" fill="#00e5a8" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="56" font-weight="800">
+    WEB SHIELD | درع الويب
+  </text>
+  <text x="285" y="275" fill="#f1f5f9" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="34" font-weight="600">
+    فحص الترويسات الأمنية وDNS وملف security.txt
+  </text>
+  <text x="285" y="328" fill="#94a3b8" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="26">
+    Authorized Headers • SPF/DMARC/CAA • JSON &amp; PDF Reports
+  </text>
+
+  
+  <g font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="22" font-weight="700">
+    <rect x="96" y="418" width="230" height="56" rx="14" fill="#132740" stroke="#1e3a5f" />
+    <text x="211" y="454" fill="#00e5a8" text-anchor="middle">RFC 9116 Generator</text>
+
+    <rect x="348" y="418" width="245" height="56" rx="14" fill="#132740" stroke="#1e3a5f" />
+    <text x="470" y="454" fill="#38bdf8" text-anchor="middle">Cloudflare Worker API</text>
+
+    <rect x="615" y="418" width="225" height="56" rx="14" fill="#132740" stroke="#1e3a5f" />
+    <text x="727" y="454" fill="#f1f5f9" text-anchor="middle">AR / EN Bilingual</text>
+
+    <rect x="862" y="418" width="242" height="56" rx="14" fill="#132740" stroke="#1e3a5f" />
+    <text x="983" y="454" fill="#10b981" text-anchor="middle">Non-Intrusive Audit</text>
+  </g>
+
+  <text x="96" y="538" fill="#64748b" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="22">
+    web-shield.tiiny.site  •  mabdelbagi874@gmail.com
+  </text>
+</svg>
