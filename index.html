@@ -203,6 +203,57 @@
       body { background: #fff; color: #000; }
       .card, .hero { border-color: #cbd5e1; background: #fff; }
     }
+
+    /* Web Shield Print/PDF Export Patch — Additive only */
+    @media print {
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+
+      .no-print,
+      header,
+      nav,
+      footer,
+      button,
+      .pricing,
+      .packages,
+      #plans,
+      .hero,
+      [class*="pricing"],
+      [class*="package"],
+      [id*="pricing"],
+      [id*="package"] {
+        display: none !important;
+      }
+
+      body.ws-printing-report * {
+        visibility: hidden;
+      }
+
+      body.ws-printing-report #ws-report-export-target,
+      body.ws-printing-report #ws-report-export-target * {
+        visibility: visible;
+      }
+
+      body.ws-printing-report #ws-report-export-target {
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      #ws-report-export-target,
+      #ws-report-export-target > div,
+      #ws-report-export-target article,
+      #ws-report-export-target section,
+      .header-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1006,6 +1057,80 @@ async function getReports() {
   });
   return res.json();
 }
+  </script>
+
+  <script>
+  /* Web Shield PDF Container Hook — Additive only */
+  (function () {
+    function findReportContainer() {
+      var explicit = document.querySelector(
+        '#ws-report-export-target, #headers-inspector, [data-report-export], #report-section, .report-container, .scan-report'
+      );
+      if (explicit) {
+        explicit.id = explicit.id || 'ws-report-export-target';
+        if (explicit.id === 'headers-inspector' && !document.getElementById('ws-report-export-target')) {
+          explicit.setAttribute('data-ws-report-target', '1');
+        }
+        return explicit;
+      }
+
+      var candidates = Array.from(document.querySelectorAll('section, div, article'));
+      var match = candidates.find(function (el) {
+        var t = (el.innerText || '');
+        return t.indexOf('100 / 100') !== -1 || t.indexOf('Strict-Transport-Security') !== -1;
+      });
+      if (match) {
+        match.id = match.id || 'ws-report-export-target';
+        return match;
+      }
+      return null;
+    }
+
+    function ensureTargetId() {
+      var inspector = document.getElementById('headers-inspector');
+      if (inspector && !document.getElementById('ws-report-export-target')) {
+        inspector.setAttribute('data-ws-export-alias', 'true');
+      }
+      var target = findReportContainer();
+      if (target && target.id === 'headers-inspector') {
+        var styleEl = document.getElementById('ws-dynamic-print-target');
+        if (!styleEl) {
+          styleEl = document.createElement('style');
+          styleEl.id = 'ws-dynamic-print-target';
+          styleEl.textContent =
+            '@media print {' +
+            'body.ws-printing-report #headers-inspector,' +
+            'body.ws-printing-report #headers-inspector * { visibility: visible; }' +
+            'body.ws-printing-report #headers-inspector { position: static !important; width: 100% !important; margin: 0 !important; box-shadow: none !important; border: none !important; }' +
+            '}';
+          document.head.appendChild(styleEl);
+        }
+      }
+      return target;
+    }
+
+    function exportReportAsPdf() {
+      ensureTargetId();
+      document.body.classList.add('ws-printing-report');
+      window.print();
+    }
+
+    window.addEventListener('afterprint', function () {
+      document.body.classList.remove('ws-printing-report');
+    });
+
+    var printBtn = document.getElementById('print-pdf-btn');
+    if (printBtn && !printBtn.dataset.wsPdfBound) {
+      printBtn.dataset.wsPdfBound = '1';
+      printBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        exportReportAsPdf();
+      }, true);
+    }
+
+    window.wsExportReportPdf = exportReportAsPdf;
+  })();
   </script>
 </body>
 </html>
