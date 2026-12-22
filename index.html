@@ -289,6 +289,23 @@
     unicode-bidi: embed;
   }
 }
+/* Web Shield Final Print Split Guard — Additive only */
+@media print {
+  .header-item {
+    display: block !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #report-output,
+  pre {
+    display: block !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-before: page;
+    page-break-before: always;
+  }
+}
   </style>
 </head>
 <body>
