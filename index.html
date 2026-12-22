@@ -325,6 +325,18 @@
     direction: rtl;
   }
 }
+/* Web Shield Final Polish — Additive only */
+@media print {
+  #report-output,
+  pre {
+    break-before: auto !important;
+    page-break-before: auto !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    overflow-wrap: anywhere !important;
+    white-space: pre-wrap !important;
+  }
+}
   </style>
 </head>
 <body>
@@ -1203,5 +1215,31 @@ async function getReports() {
     window.wsExportReportPdf = exportReportAsPdf;
   })();
   </script>
+  <script>
+/* Web Shield Score Sync & Print Guard — Additive only */
+(function () {
+  function syncScoreFromReport() {
+    var pre = document.getElementById('report-output');
+    var scoreEl = document.getElementById('score-value');
+    if (!pre || !scoreEl) return;
+    try {
+      var data = JSON.parse(pre.textContent || '{}');
+      if (typeof data.score === 'number') {
+        scoreEl.textContent = data.score + ' / 100';
+      }
+    } catch (_) {}
+  }
+
+  var scanForm = document.getElementById('scan-form');
+  if (scanForm) {
+    scanForm.addEventListener('submit', function () {
+      setTimeout(syncScoreFromReport, 1200);
+      setTimeout(syncScoreFromReport, 3000);
+    });
+  }
+
+  window.addEventListener('beforeprint', syncScoreFromReport);
+})();
+</script>
 </body>
 </html>
